@@ -6,7 +6,7 @@ First, set the
 * `GANGLIA_URL` (e.g. `http://zipper.jpl.nasa.gov/ganglia/`)  
 environment variables. You should also set the variables below, but they aren't mandatory.
 
-Then, you can build BigTranslate in a few steps, substituting `~/drat/` with your preferred install directory:
+Then, you can build BigTranslate in a few steps, substituting `~/bigtranslate/` with your preferred install directory:
 
 1. `mkdir -p ~/bigtranslate/deploy`
 2. `mkdir -p ~/bigtranslate/src`
