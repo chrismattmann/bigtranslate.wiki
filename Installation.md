@@ -1,36 +1,48 @@
-Build
-===
-First, set the  
-* `BIGTRANSLATE_HOME` (e.g. `~/bigtranslate/deploy`),  
-* `JAVA_HOME` (e.g. `readlink -f /usr/bin/java | sed "s:bin/java::"`), and  
-* `GANGLIA_URL` (e.g. `http://zipper.jpl.nasa.gov/ganglia/`)  
-environment variables. You should also set the variables below, but they aren't mandatory.
+# Installation
 
-Then, you can build BigTranslate in a few steps, substituting `~/bigtranslate/` with your preferred install directory:
+Runtime: **JDK 21**, **Maven 3**, **Python 3**. BigTranslate is a RADiX
+deployment of [Mnemosyne](https://github.com/chrismattmann/mnemosyne) `1.11.0`.
+Do not mix `org.apache.oodt:*` onto the classpath.
 
-1. `mkdir -p ~/bigtranslate/deploy`
-2. `mkdir -p ~/bigtranslate/src`
-3. `cd ~/bigtranslate/src`
-4. `git clone https://github.com/chrismattmann/bigtranslate.git .`
-5. `mvn install`
-6. `tar -C ../deploy/ -xvzf distribution/target/bigtranslate-distribution-0.1-bin.tar.gz`
-7. See the wiki on [how to run BigTranslate](https://github.com/chrismattmann/bigtranslate/wiki/How-to-Run).  
+You also need:
 
-Useful Environment Variables
-===
-The following useful environment variables are set by RADIX but can be overwritten
-on a per BigTranslate install basis. Here's the default config, feel free to change/override
-in your own environment.
+- [ETLLib](https://github.com/chrismattmann/etllib) on your `PATH`
+  (`tsvtojson`, `repackage`, `poster`) — [ETLLib Getting Started](https://github.com/chrismattmann/etllib/wiki/Getting-Started)
+- [Pantogloss](https://github.com/chrismattmann/pantogloss) importable
+  (`from pantogloss import Translator`). The PGE runs
+  `pantogloss-translatejson --offline`, so cache the `pantogloss-500-en` model
+  on this machine first (see the Pantogloss README).
 
+```bash
+git clone https://github.com/chrismattmann/bigtranslate.git
+cd bigtranslate
+mvn clean install
+mkdir -p ~/bigtranslate/deploy
+tar -C ~/bigtranslate/deploy -xzf distribution/target/bigtranslate-distribution-0.1-bin.tar.gz
 ```
-setenv BIGTRANSLATE_HOME ~/bigtranslate/deploy
-setenv GANGLIA_URL http://zipper.jpl.nasa.gov/ganglia/
-setenv FILEMGR_URL http://localhost:9000
-setenv WORKFLOW_URL http://localhost:9001
-setenv RESMGR_URL http://localhost:9002
-setenv WORKFLOW_HOME $BIGTRANSLATE_HOME/workflow
-setenv FILEMGR_HOME $BIGTRANSLATE_HOME/filemgr
-setenv PGE_ROOT $BIGTRANSLATE_HOME/pge
-setenv PCS_HOME $BIGTRANSLATE_HOME/pcs
-setenv FMPROD_HOME $BIGTRANSLATE_HOME/tomcat/webapps/fmprod/WEB-INF/classes/
+
+The tarball must contain `bin/pantogloss-translatejson` (executable) and
+`conf/glossary.es-en.tsv`. CI checks that.
+
+## Environment
+
+```bash
+export JAVA_HOME=/path/to/jdk-21
+export BIGTRANSLATE_HOME=$HOME/bigtranslate/deploy
+export FILEMGR_URL=http://localhost:9000
+export WORKFLOW_URL=http://localhost:9001
+export RESMGR_URL=http://localhost:9002
+export WORKFLOW_HOME=$BIGTRANSLATE_HOME/workflow
+export FILEMGR_HOME=$BIGTRANSLATE_HOME/filemgr
+export PGE_ROOT=$BIGTRANSLATE_HOME/pge
+export PCS_HOME=$BIGTRANSLATE_HOME/pcs
+export PATH=$JAVA_HOME/bin:$BIGTRANSLATE_HOME/bin:$PATH
 ```
+
+`GANGLIA_URL` still appears in some launchers. Leave it unset unless you have a
+Ganglia host.
+
+## Next
+
+[How to Run](How-to-Run). Sample TSV:
+[`testdata/computrabajo-do-20121106.tsv`](https://github.com/chrismattmann/bigtranslate/blob/master/testdata/computrabajo-do-20121106.tsv).
