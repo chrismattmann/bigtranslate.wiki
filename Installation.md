@@ -7,7 +7,8 @@ Do not mix `org.apache.oodt:*` onto the classpath.
 You also need:
 
 - [ETLLib](https://github.com/chrismattmann/etllib) on your `PATH`
-  (`tsvtojson`, `repackage`, `poster`) — install with the `translate` extra
+  (`tsvtojson`, `repackage`, `poster`). The `translate` extra is not needed —
+  this pipeline uses `pantogloss-translatejson`, not etllib's `translatejson`
 - [Pantogloss](https://github.com/chrismattmann/pantogloss) importable
   (`from pantogloss import Translator`). The PGE runs
   `pantogloss-translatejson --offline`, so cache the `pantogloss-500-en` model
@@ -15,15 +16,11 @@ You also need:
 - **libmagic** (`brew install libmagic` or `apt-get install libmagic1`)
 
 ```bash
-python3 -m pip install "etllib[translate] @ git+https://github.com/chrismattmann/etllib.git"
+python3 -m pip install "etllib @ git+https://github.com/chrismattmann/etllib.git"
 tsvtojson -h
 ```
 
 That is also `requirements.txt` in this repo (`python3 -m pip install -r requirements.txt`).
-`[translate]` pulls **hirlite** for etllib's `translatejson` CLI. The PGE itself
-uses `pantogloss-translatejson`. If hirlite fails to build (common on current
-Python), `python3 -m pip install "etllib @ git+https://github.com/chrismattmann/etllib.git"`
-still puts `tsvtojson`, `repackage`, and `poster` on your `PATH`.
 
 ```bash
 git clone https://github.com/chrismattmann/bigtranslate.git
