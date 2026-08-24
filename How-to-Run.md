@@ -40,8 +40,6 @@ $BIGTRANSLATE_HOME/bin/bigtranslate translate --exclude .git $HOME/untranslated
 $BIGTRANSLATE_HOME/bin/bigtranslate help
 ```
 
-(`train` is printed in that help text and is **not** wired up. Ignore it.)
-
 When you are done: `$BIGTRANSLATE_HOME/bin/oodt stop`.
 
 UIs: [Interacting with BigTranslate](Interacting-with-BigTranslate).
