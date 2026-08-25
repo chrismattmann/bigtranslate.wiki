@@ -1,26 +1,22 @@
 # Installation
 
-Runtime: **JDK 21**, **Maven 3**, **Python 3.10+**. BigTranslate is a RADiX
-deployment of [Mnemosyne](https://github.com/chrismattmann/mnemosyne) `1.11.0`.
-Do not mix `org.apache.oodt:*` onto the classpath.
+Runtime: **JDK 21**, **Maven 3**, and a **Python between 3.10 and 3.12**.
+BigTranslate is a RADiX deployment of
+[Mnemosyne](https://github.com/chrismattmann/mnemosyne) `1.11.0`. Do not mix
+`org.apache.oodt:*` onto the classpath.
+
+The Python ceiling is real: Pantogloss needs TensorFlow 2.18, which publishes
+no wheels above 3.12. On a machine whose `python3` is newer, the install fails
+with `No matching distribution found for tensorflow<2.19,>=2.18`.
 
 You also need:
 
-- [ETLLib](https://github.com/chrismattmann/etllib) on your `PATH`
-  (`tsvtojson`, `repackage`, `poster`). The `translate` extra is not needed —
-  this pipeline uses `pantogloss-translatejson`, not etllib's `translatejson`
-- [Pantogloss](https://github.com/chrismattmann/pantogloss) importable
-  (`from pantogloss import Translator`). The PGE runs
-  `pantogloss-translatejson --offline`, so cache the `pantogloss-500-en` model
-  on this machine first (see the Pantogloss README)
 - **libmagic** (`brew install libmagic` or `apt-get install libmagic1`)
+- a [Pantogloss](https://github.com/chrismattmann/pantogloss) checkout or wheel.
+  The PGE runs `pantogloss-translatejson --offline`, so cache the
+  `pantogloss-500-en` model on this machine first (see the Pantogloss README)
 
-```bash
-python3 -m pip install "etllib @ git+https://github.com/chrismattmann/etllib.git"
-tsvtojson -h
-```
-
-That is also `requirements.txt` in this repo (`python3 -m pip install -r requirements.txt`).
+## Build and unpack
 
 ```bash
 git clone https://github.com/chrismattmann/bigtranslate.git
@@ -29,6 +25,45 @@ mvn clean install
 mkdir -p ~/bigtranslate/deploy
 tar -C ~/bigtranslate/deploy -xzf distribution/target/bigtranslate-distribution-0.1-bin.tar.gz
 ```
+
+## Install the Python tools
+
+Do this **after** unpacking — the setup script reads `requirements.txt` from the
+deployment.
+
+```bash
+cd ~/bigtranslate/deploy
+PANTOGLOSS_SOURCE=~/git/pantogloss bin/bigtranslate-setup
+```
+
+That creates `.venv` beside the services and installs
+[ETLLib](https://github.com/chrismattmann/etllib) (`tsvtojson`, `repackage`,
+`poster`) plus Pantogloss into it, then lists what it got. ETLLib's `translate`
+extra is not needed; this pipeline uses `pantogloss-translatejson`, not etllib's
+`translatejson`.
+
+`PANTOGLOSS_SOURCE` takes a checkout, a wheel, or any pip specifier. It is
+separate from `requirements.txt` because Pantogloss is not published, and it
+must go in the *same* environment as ETLLib: the PGE runs
+`pantogloss-translatejson` through `#!/usr/bin/env python3`, which takes
+whichever interpreter is first on `PATH`.
+
+The script prefers `python3.12` and works down through `3.11` and `3.10`. Set
+`PYTHON` to choose a different one.
+
+**Restart the services afterwards.** The tools are run by the PGE, which the
+workflow manager starts, so it is the workflow manager's environment that needs
+them — putting them on your own `PATH` does nothing. `bin/env.sh` adds
+`$BIGTRANSLATE_HOME/.venv/bin` when the services start.
+
+```bash
+bin/oodt restart
+```
+
+`bin/bigtranslate translate` checks all four tools resolve before it does
+anything. Without that check a missing tool only ever showed up as
+`command not found` inside a per-step log, while the workflow still reported
+`FINISHED` — a run that looked successful and translated nothing.
 
 The tarball must contain `bin/pantogloss-translatejson` (executable) and
 `conf/glossary.es-en.tsv`. CI checks that.

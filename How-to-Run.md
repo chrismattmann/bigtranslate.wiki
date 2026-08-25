@@ -4,6 +4,11 @@
 Point it at a directory of TSV files, one record per line (Computrabajo
 country-day files are the usual input).
 
+If you have not run `bin/bigtranslate-setup` on this deployment yet, do that
+first — see [Installation](Installation). The Python tools have to be installed
+before the services start, because the PGEs inherit their environment from the
+workflow manager.
+
 ```bash
 $BIGTRANSLATE_HOME/bin/oodt start
 ```

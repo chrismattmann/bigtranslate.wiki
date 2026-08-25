@@ -26,7 +26,7 @@ Website: <https://chrismattmann.github.io/bigtranslate/>
 
 # Getting started
 
-1. [Installation](Installation) — JDK 21, Maven 3, ETLLib, Pantogloss
+1. [Installation](Installation) — JDK 21, Maven 3, Python 3.10–3.12, then `bin/bigtranslate-setup` for ETLLib and Pantogloss
 2. [How to Run](How-to-Run) — `oodt start` then `bigtranslate translate`
 3. [Interacting with BigTranslate](Interacting-with-BigTranslate) — OPSUI and Solr
 4. [Re-running](Re-running-BigTranslate) — `bigtranslate reset` before the next tree
