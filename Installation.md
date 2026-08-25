@@ -86,7 +86,17 @@ export PATH=$JAVA_HOME/bin:$BIGTRANSLATE_HOME/bin:$PATH
 `GANGLIA_URL` still appears in some launchers. Leave it unset unless you have a
 Ganglia host.
 
+## Input data
+
+BigTranslate takes a directory of TSV files, one record per line, with the
+column order given by `conf/colheaders.txt`.
+
+No corpus ships with the repository. `testdata/` is in `.gitignore`: the slices
+used for development are scraped third-party job postings that carry contact
+names and phone numbers for real people, and that is not something to publish
+in a public repository. Bring your own TSV, or take a slice off the archive
+drive and drop it in `testdata/` locally.
+
 ## Next
 
-[How to Run](How-to-Run). Sample TSV:
-[`testdata/computrabajo-do-20121106.tsv`](https://github.com/chrismattmann/bigtranslate/blob/master/testdata/computrabajo-do-20121106.tsv).
+[How to Run](How-to-Run).
