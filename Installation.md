@@ -68,6 +68,29 @@ anything. Without that check a missing tool only ever showed up as
 The tarball must contain `bin/pantogloss-translatejson` (executable) and
 `conf/glossary.es-en.tsv`. CI checks that.
 
+## Solr
+
+Solr is bundled. It runs as its own application on port 8983 with its own
+Jetty, started and stopped by `bin/oodt` alongside everything else, and is no
+longer a war inside BigTranslate's Tomcat.
+
+That was forced rather than chosen: Solr deprecated the war in 5.x and removed
+it in 6.0, so the 4.7.0 war BigTranslate used could not be moved forward. It
+now ships Solr 10.
+
+| | |
+|---|---|
+| `solr-server/` | the engine -- `bin/solr`, `server/`, its Jetty. Replaceable wholesale |
+| `solr/` | the Solr home -- the `bigtranslate` core, its configuration and its data |
+
+`SOLR_PORT` overrides the default 8983.
+
+**Existing indexes cannot be opened.** Lucene reads one major version back and
+this is 4.x to 10, so an old `solr/bigtranslate/data` will not load. What is in
+Solr is the output of a translation run, so this means re-running `bigtranslate
+translate` rather than losing anything that cannot be regenerated. Delete the
+old `data` directory and let the pipeline rebuild it.
+
 ## Environment
 
 ```bash

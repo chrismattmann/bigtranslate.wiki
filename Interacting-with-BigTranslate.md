@@ -5,7 +5,7 @@ With `$BIGTRANSLATE_HOME/bin/oodt start` up:
 | URL | What |
 |---|---|
 | <http://localhost:8080/opsui/> | Mnemosyne OPSUI |
-| <http://localhost:8080/solr/> | Solr admin (`bigtranslate` core) |
+| <http://localhost:8983/solr/> | Solr admin (`bigtranslate` core) |
 
 Translated JSON is posted to Solr. On disk, origin TSVs land under:
 

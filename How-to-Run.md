@@ -33,7 +33,7 @@ That crawls the TSV directory. A post-ingest workflow then, per file:
    `conf/translate.cols` (title, salary, job type, duration, start,
    applications, department) Spanish→English, glossary first, then SQLite
    cache, then the local model
-5. **`poster`** — POST translated JSON to Solr (`http://localhost:8080/solr/bigtranslate`)
+5. **`poster`** — POST translated JSON to Solr (`http://localhost:8983/solr/bigtranslate`)
 
 Skip names in the tree:
 
