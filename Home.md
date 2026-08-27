@@ -26,10 +26,11 @@ Website: <https://chrismattmann.github.io/bigtranslate/>
 
 # Getting started
 
-1. [Installation](Installation) — JDK 21, Maven 3, Python 3.10–3.12, then `bin/bigtranslate-setup` for ETLLib and Pantogloss
-2. [How to Run](How-to-Run) — `oodt start` then `bigtranslate translate`
-3. [Interacting with BigTranslate](Interacting-with-BigTranslate) — OPSUI and Solr
-4. [Re-running](Re-running-BigTranslate) — `bigtranslate reset` before the next tree
+1. [Installation](Installation) — JDK 21, Maven 3, Python 3.10–3.12, Node 18+ to build Gloss, then `bin/bigtranslate-setup` for ETLLib and Pantogloss
+2. [How to Run](How-to-Run) — `oodt start` then Gloss or `bigtranslate translate`
+3. [Gloss](Gloss) — Vue 3 GUI at `/gloss/`
+4. [Interacting with BigTranslate](Interacting-with-BigTranslate) — Gloss, OPSUI, Solr
+5. [Re-running](Re-running-BigTranslate) — `bigtranslate reset` before the next tree
 
 Working deployments: this repo. It is a
 [RADiX](https://github.com/chrismattmann/mnemosyne/wiki/RADiX-Powered-By-OODT)

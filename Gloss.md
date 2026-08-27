@@ -1,0 +1,74 @@
+# Gloss
+
+**Gloss** is the GUI for BigTranslate. Vue 3 at
+[http://localhost:8080/gloss/](http://localhost:8080/gloss/), talking to CXF
+services at `/gloss-services/`. Same idea as
+[Proteus](https://github.com/chrismattmann/drat/wiki/Proteus---A-GUI-for-DRAT)
+for DRAT: drive the pipeline from the browser, watch it, and look at what
+landed in Solr. The CLI still starts runs too.
+
+```
+$BIGTRANSLATE_HOME/bin/oodt start
+# open http://localhost:8080/gloss/
+```
+
+Tomcat's root redirects there.
+
+## What v1 does
+
+- **Translate** and **Reset** from the control bar. Translate is
+  `bin/bigtranslate translate <path>`. Reset from the browser is a live wipe
+  (Solr, File Manager products, `data/archive`, `data/jobs`) so Tomcat can
+  stay up. The CLI `bigtranslate reset [--yes]` still wants the services
+  stopped, because it deletes catalogs on disk.
+- A **summary** of Solr documents, distinct locations, translation-cache size,
+  glossary size, and whether File Manager / Workflow / Resource Manager / Solr
+  are up.
+- An **in-progress** log while a run is going.
+- A **D3 density-bubble map** of postings. Solr is faceted on `location`;
+  bubbles sit on real `latitude`/`longitude` when those fields are numbers,
+  otherwise on country and city centroids (Computrabajo rows usually have the
+  country name and empty coordinates). Size is the number of postings.
+
+A table of postings and Solr facets are next, not in this cut. Job inspect and
+a glossary editor follow those.
+
+## Services
+
+All JSON unless noted. Origin is `http://localhost:8080/gloss-services`.
+
+| Method | Path | What |
+|---|---|---|
+| `POST` | `/bt/translate` | Body `{ "path": "/dir/of/tsv", "exclude": ".git" }`. `exclude` is optional. Starts `bin/bigtranslate translate` in the background. |
+| `POST` | `/bt/reset` | Live reset. Translation cache is kept. |
+| `GET` | `/bt/status` | `{ status, path, exclude, message, startedAt }`. `status` is `IDLE`, `TRANSLATING`, `RESETTING`, or `ERROR`. |
+| `GET` | `/bt/log` | Plain text. Tail of `$BIGTRANSLATE_HOME/data/gloss_output.log`. |
+| `GET` | `/bt/currentpath` | Plain text. Path of the current or last translate. |
+| `GET` | `/service/status/oodt` | Port checks: `fm` 9000, `wm` 9001, `rm` 9002, `tomcat` 8080, `solr` 8983. |
+| `GET` | `/service/progress` | Status plus `jobDirs` and `solrDocs`. |
+| `GET` | `/service/summary` | Solr count, location count, cache, glossary. |
+| `GET` | `/service/map` | `{ solrDocs, bubbles: [{ location, lat, lng, count, source }], unlocated }`. `source` is `solr` or `geocoder`. |
+| `GET` | `/service/glossary` | Parsed `conf/glossary.es-en.tsv`. |
+| `GET` | `/service/cache` | SQLite cache path, size, row count. |
+| `GET` | `/solr/bigtranslate/select` | Read-only Solr passthrough. Same-origin, because Solr is on 8983. |
+
+## CLI alongside the browser
+
+```bash
+$BIGTRANSLATE_HOME/bin/bigtranslate translate $HOME/untranslated
+$BIGTRANSLATE_HOME/bin/oodt stop
+$BIGTRANSLATE_HOME/bin/bigtranslate reset --yes
+$BIGTRANSLATE_HOME/bin/oodt start
+```
+
+`--yes` skips the confirmation prompt. Gloss uses the live reset instead, so
+you do not have to bounce Tomcat.
+
+## Building it
+
+Gloss is a Vue 3 + Vite app. A source build needs **Node 18+** (`npm`) as well
+as JDK 21 and Maven. `mvn package` runs `npm ci` and `npm run build` in
+`webapps/gloss`, then unpacks the wars into Tomcat as `/gloss` and
+`/gloss-services`.
+
+OPSUI remains at `/opsui/` if you want the Mnemosyne workflow browser.

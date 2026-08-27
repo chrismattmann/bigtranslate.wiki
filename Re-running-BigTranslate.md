@@ -1,10 +1,15 @@
 # Re-running BigTranslate
 
-`reset` deletes previous translations. Confirm when it asks.
+`reset` deletes previous translations. Confirm when it asks, or pass `--yes`
+to skip the prompt (Gloss and scripts use that).
+
+From Gloss, **Reset** on the control bar does a live wipe (Solr, File Manager
+products, archive, jobs) and leaves Tomcat running. The CLI reset below still
+wants the services stopped, because it deletes catalogs on disk.
 
 ```bash
 $BIGTRANSLATE_HOME/bin/oodt stop
-$BIGTRANSLATE_HOME/bin/bigtranslate reset
+$BIGTRANSLATE_HOME/bin/bigtranslate reset --yes
 $BIGTRANSLATE_HOME/bin/oodt start
 $BIGTRANSLATE_HOME/bin/bigtranslate translate $HOME/next-dataset
 ```

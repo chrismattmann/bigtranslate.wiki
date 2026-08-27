@@ -14,8 +14,17 @@ $BIGTRANSLATE_HOME/bin/oodt start
 ```
 
 Wait until File Manager (`9000`), Workflow (`9001`), Resource Manager (`9002`),
-and Tomcat (`8080`) are up. A running manager at `http://localhost:9000/`
-answers `Method GET not implemented (try POST)`.
+Tomcat (`8080`), and Solr (`8983`) are up. A running manager at
+`http://localhost:9000/` answers `Method GET not implemented (try POST)`.
+
+## Gloss
+
+Open [http://localhost:8080/gloss/](http://localhost:8080/gloss/). Paste a
+directory of TSV files into the control bar and click **Translate**. The map
+fills as Solr receives translated postings. [Gloss](Gloss) is the GUI page.
+
+The CLI below does the same crawl; use whichever you like. They share
+`bin/bigtranslate`.
 
 ## Translate
 

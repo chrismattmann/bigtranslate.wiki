@@ -11,6 +11,7 @@
 - [Home](Home)
 - [Installation](Installation)
 - [How to Run](How-to-Run)
+- [Gloss](Gloss)
 - [Re-running](Re-running-BigTranslate)
 - [Interacting](Interacting-with-BigTranslate)
 

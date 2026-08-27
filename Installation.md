@@ -1,7 +1,8 @@
 # Installation
 
 Runtime: **JDK 21**, **Maven 3**, and a **Python between 3.10 and 3.12**.
-BigTranslate is a RADiX deployment of
+A source build also needs **Node 18+** so Maven can compile [Gloss](Gloss),
+the Vue 3 GUI. BigTranslate is a RADiX deployment of
 [Mnemosyne](https://github.com/chrismattmann/mnemosyne) `1.11.0`. Do not mix
 `org.apache.oodt:*` onto the classpath.
 
