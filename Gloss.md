@@ -14,6 +14,8 @@ $BIGTRANSLATE_HOME/bin/oodt start
 
 Tomcat's root redirects there.
 
+![Gloss map of postings](images/gloss-map.png)
+
 ## What v1 does
 
 - **Translate** and **Reset** from the control bar. Translate is
