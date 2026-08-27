@@ -16,6 +16,10 @@ Tomcat's root redirects there.
 
 ![Gloss map of postings](images/gloss-map.png)
 
+![Gloss table of postings](images/gloss-table.png)
+
+![Gloss facets](images/gloss-facets.png)
+
 ## What v1 does
 
 - **Translate** and **Reset** from the control bar. Translate is
@@ -31,9 +35,13 @@ Tomcat's root redirects there.
   bubbles sit on real `latitude`/`longitude` when those fields are numbers,
   otherwise on country and city centroids (Computrabajo rows usually have the
   country name and empty coordinates). Size is the number of postings.
+- A **table** of postings (title, company, location, job type, salary, date)
+  with search and paging.
+- **Facets** on location, department, job type, company, salary, start,
+  duration, and how to apply. A click on a value filters the table and the
+  other facet lists.
 
-A table of postings and Solr facets are next, not in this cut. Job inspect and
-a glossary editor follow those.
+Job inspect and a glossary editor follow those.
 
 ## Services
 
@@ -50,6 +58,8 @@ All JSON unless noted. Origin is `http://localhost:8080/gloss-services`.
 | `GET` | `/service/progress` | Status plus `jobDirs` and `solrDocs`. |
 | `GET` | `/service/summary` | Solr count, location count, cache, glossary. |
 | `GET` | `/service/map` | `{ solrDocs, bubbles: [{ location, lat, lng, count, source }], unlocated }`. `source` is `solr` or `geocoder`. |
+| `GET` | `/service/table` | Page of postings. `q`, `start`, `rows`, plus parallel `field` / `value` query params for filters. |
+| `GET` | `/service/facets` | Counts for location, department, jobtype, company, salary, start, duration, applications. Same `q` and filters as the table. |
 | `GET` | `/service/glossary` | Parsed `conf/glossary.es-en.tsv`. |
 | `GET` | `/service/cache` | SQLite cache path, size, row count. |
 | `GET` | `/solr/bigtranslate/select` | Read-only Solr passthrough. Same-origin, because Solr is on 8983. |
