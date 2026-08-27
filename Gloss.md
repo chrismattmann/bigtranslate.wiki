@@ -14,11 +14,10 @@ $BIGTRANSLATE_HOME/bin/oodt start
 
 Tomcat's root redirects there.
 
-Screenshots below are a live run of
-[`testdata/computrabajo-do-20121106.tsv`](https://github.com/chrismattmann/bigtranslate/blob/master/testdata/computrabajo-do-20121106.tsv)
-(211 Computrabajo Dominican country-day rows). Solr has 211 documents; the
-glossary turned `Tiempo Completo` into Full Time; the map is using the lat/lng
-the pipeline stored when the TSV had them.
+Screenshots below are a live run of the Computrabajo Dominican country-day
+file in `testdata/` (211 rows; that directory is not in git). Solr has 211
+documents; the glossary turned `Tiempo Completo` into Full Time; the map is
+using the lat/lng the pipeline stored when the TSV had them.
 
 ![Gloss map of postings](images/gloss-map.png)
 
