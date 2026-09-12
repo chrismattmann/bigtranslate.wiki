@@ -15,62 +15,60 @@ globally first, translate once, join the answers back.
 
 ```mermaid
 flowchart TB
-    EV0(["event: <b>EmploymentCorpusReady</b><br/><i>sent by bin/bigtranslate after its crawl</i>"])
+    EV(["event: EmploymentCorpusReady"])
+    EX["1 · Extract<br/>458 chunks, 2.29M strings"]
+    STG["stage chunks to every node"]
+    G1{{"gate: ChunkStaged"}}
+    TR["2 · Translate<br/>one instance per chunk"]
+    G2{{"gate: TranslationsSettled"}}
+    JN["3 · Join and index<br/>4 shards"]
+    SOLR[("Solr<br/>119,453,210 docs")]
 
-    subgraph S1["Stage 1 — Extract"]
-        direction TB
-        E["<b>Extract_Strings_Task</b><br/>bt-extract-strings<br/><i>queue: managers</i>"]
-        EIN["<b>in</b> · the TSV corpus<br/>conf/colheaders.txt<br/>conf/translate.cols<br/>conf/encoding.txt"]
-        EOUT["<b>out</b> · 458 chunk files<br/>2,286,371 distinct strings<br/><i>length sorted</i>"]
-        EIN --> E --> EOUT
-    end
-
-    STAGE["<b>bt-cluster stage-chunks</b><br/><i>copy every chunk to every node,<br/>record what each node has</i>"]
-
-    subgraph S2["Stage 2 — Translate · one instance per chunk"]
-        direction TB
-        C1{{"<b>ChunkStaged</b><br/><i>is this chunk on the node?</i>"}}
-        T["<b>Translate_Chunk_Task</b><br/>bt-translate-chunk<br/><i>queue: translate</i>"]
-        TIN["<b>in</b> · one chunk<br/>conf/glossary.es-en.tsv<br/>the pantogloss service"]
-        TOUT["<b>out</b> · one translated chunk"]
-        C1 -->|"yes"| T
-        C1 -.->|"not yet — hold"| C1
-        TIN --> T --> TOUT
-    end
-
-    subgraph S3["Stage 3 — Join and index"]
-        direction TB
-        C2{{"<b>TranslationsSettled</b><br/><i>translated chunks == extracted chunks?</i>"}}
-        B["<b>bt-build-translation-db</b><br/><i>every chunk into one table</i>"]
-        J["<b>Join_Index_Task</b><br/>bt-join-index, 4 shards<br/><i>queue: managers</i>"]
-        JIN["<b>in</b> · the TSV corpus again<br/>data/translations.sqlite"]
-        JOUT["<b>out</b> · 119,453,210 documents"]
-        C2 -->|"yes"| B --> J
-        C2 -.->|"not yet — hold"| C2
-        JIN --> J --> JOUT
-    end
-
-    FM[("File Manager<br/><i>catalogue + provenance</i>")]
-    SOLR[("Solr")]
-
-    EV0 --> S1
-    EOUT --> STAGE
-    EOUT -->|"catalogued as<br/>EmploymentStringChunk"| FM
-    FM -.->|"one EmploymentStringChunkIngest<br/>per chunk starts a translate"| S2
-    STAGE --> C1
-    TOUT -->|"catalogued as<br/>EmploymentTranslatedChunk"| FM
-    FM --> C2
-    JOUT --> SOLR
+    EV --> EX --> STG --> G1 --> TR --> G2 --> JN --> SOLR
 
     classDef task fill:#fff6e8,stroke:#e1a03c,stroke-width:2px
-    classDef io fill:#f4f6f8,stroke:#9aa5b1,stroke-width:1px
     classDef gate fill:#fdeeee,stroke:#d1615d,stroke-width:2px
     classDef store fill:#e8f0fb,stroke:#4e79a7,stroke-width:2px
-    class E,T,J,B,STAGE task
-    class EIN,EOUT,TIN,TOUT,JIN,JOUT io
-    class C1,C2 gate
-    class FM,SOLR store
+    class EX,TR,JN,STG task
+    class G1,G2 gate
+    class SOLR store
 ```
+
+Each stage's input and output:
+
+```mermaid
+flowchart LR
+    subgraph E["1 · Extract"]
+        direction TB
+        EI["the TSV corpus<br/>colheaders · translate.cols"]
+        EO["458 chunk files<br/>length sorted"]
+        EI --> EO
+    end
+
+    subgraph T["2 · Translate"]
+        direction TB
+        TI["one chunk<br/>glossary · pantogloss"]
+        TO["one translated chunk"]
+        TI --> TO
+    end
+
+    subgraph J["3 · Join"]
+        direction TB
+        JI["the corpus again<br/>translations.sqlite"]
+        JO["119.4M documents"]
+        JI --> JO
+    end
+
+    E --> T --> J
+
+    classDef io fill:#f4f6f8,stroke:#9aa5b1,stroke-width:1px
+    class EI,EO,TI,TO,JI,JO io
+```
+
+The File Manager is what chains them: the extract catalogues each chunk, and
+each catalogue event starts one translate instance. The join's gate counts
+catalogued translations against catalogued chunks, so a stage knows the one
+before it finished from a fact rather than a timer.
 
 ## What actually happens, stage by stage
 

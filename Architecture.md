@@ -2,64 +2,57 @@
 
 BigTranslate is a [RADiX](https://github.com/chrismattmann/mnemosyne/wiki/RADiX-Powered-By-OODT)
 deployment of [Mnemosyne](https://github.com/chrismattmann/mnemosyne). TSV goes
-in on the left, a searchable English index and the provenance of how it got
-there come out on the right, and [Gloss](Gloss) reads both.
+in at the top; a searchable English index and the provenance of how it got
+there come out at the bottom, and [Gloss](Gloss) reads both.
 
 ```mermaid
-flowchart LR
-    subgraph IN[" "]
-        direction TB
-        TSV["<b>TSV corpus</b><br/>5,612 files<br/>119.4M rows<br/>2.1M distinct jobs<br/><i>Spanish</i>"]
-    end
+flowchart TB
+    TSV["TSV corpus<br/>119.4M rows, Spanish"]
+    MGR["Mnemosyne managers<br/>crawl · workflow · resources"]
+    WORK["The work<br/>extract · translate · join"]
+    SOLR[("Solr<br/>119.4M English docs")]
+    PROV[("Provenance<br/>catalogue · instances · translations")]
+    GLOSS["Gloss<br/>map · table · facets · analytics"]
 
-    subgraph MN["Mnemosyne — the managers"]
-        direction TB
-        CRAWL["Crawler<br/><i>catalogues each TSV</i>"]
-        FM["File Manager<br/><i>products + metadata</i>"]
-        WM["Workflow Manager<br/><i>W2 engine, conditions</i>"]
-        RM["Resource Manager<br/><i>queues: managers,<br/>translate, conditions</i>"]
-        CRAWL --> FM
-        FM -.->|"EmploymentStringChunkIngest"| WM
-        WM <--> RM
-    end
-
-    subgraph RUN["Where the work runs"]
-        direction TB
-        LOCAL["<b>Local mode</b><br/>WORKFLOW_RUNNER=local<br/><i>tasks run in the manager's<br/>own threads</i>"]
-        DIST["<b>Distributed mode</b><br/>WORKFLOW_RUNNER=resource<br/><i>tasks go to the Resource<br/>Manager, which hands them<br/>to a node's batch stub</i>"]
-        N1["Node: manager<br/><i>batch stub :2001</i><br/><i>pantogloss serve</i>"]
-        N2["Node: GPU box<br/><i>batch stub :2001</i><br/><i>pantogloss serve</i>"]
-        DIST --> N1
-        DIST --> N2
-    end
-
-    subgraph OUT[" "]
-        direction TB
-        SOLR[("<b>Solr</b><br/>119,453,210 docs<br/><i>English, searchable</i>")]
-        PROV[("<b>Provenance</b><br/>File Manager catalogue<br/>workflow instances<br/>translations.sqlite")]
-    end
-
-    GLOSS["<b>Gloss</b><br/><i>Vue 3 + D3 at /gloss/</i><br/>Map · Table · Facets · Analytics"]
-    OPSUI["<b>OPSUI</b><br/><i>workflow and product browser</i>"]
-
-    TSV --> CRAWL
-    RM --> LOCAL
-    RM --> DIST
-    N1 --> SOLR
-    N2 -.->|"translated chunks<br/>back to the manager"| N1
-    WM --> PROV
-    FM --> PROV
+    TSV --> MGR
+    MGR --> WORK
+    WORK --> SOLR
+    MGR --> PROV
+    WORK --> PROV
     SOLR --> GLOSS
     PROV --> GLOSS
-    PROV --> OPSUI
-    GLOSS -.->|"Translate / Reset<br/>runs bin/bigtranslate"| CRAWL
+    GLOSS -.->|"Translate button"| MGR
 
     classDef data fill:#e8f0fb,stroke:#4e79a7,stroke-width:2px
     classDef ui fill:#eef7ee,stroke:#59a14f,stroke-width:2px
-    classDef svc fill:#fff6e8,stroke:#e1a03c,stroke-width:1.5px
+    classDef svc fill:#fff6e8,stroke:#e1a03c,stroke-width:2px
     class TSV,SOLR,PROV data
-    class GLOSS,OPSUI ui
-    class CRAWL,FM,WM,RM,N1,N2 svc
+    class GLOSS ui
+    class MGR,WORK svc
+```
+
+Gloss reads the index for content and the provenance for run state, and its
+Translate button starts the same run the command line does.
+
+The managers and the nodes, in more detail:
+
+```mermaid
+flowchart TB
+    CRAWL["Crawler"]
+    FM["File Manager"]
+    WM["Workflow Manager"]
+    RM["Resource Manager"]
+    STUB["Batch stub :2001<br/>one per node"]
+    PG["pantogloss serve<br/>one per node"]
+
+    CRAWL -->|"catalogues each TSV"| FM
+    FM -->|"chunk ingest events"| WM
+    WM -->|"submits a task"| RM
+    RM -->|"picks a node by queue"| STUB
+    STUB -->|"runs the stage"| PG
+
+    classDef svc fill:#fff6e8,stroke:#e1a03c,stroke-width:2px
+    class CRAWL,FM,WM,RM,STUB,PG svc
 ```
 
 ## What each piece does
@@ -93,12 +86,18 @@ same command either way; what changes is where the translate tasks land.
 
 ```mermaid
 flowchart TB
-    W["Workflow Manager<br/><i>has a task to run</i>"]
-    W -->|"local"| T1["run it here,<br/>in a thread"]
-    W -->|"resource"| RM["Resource Manager"]
-    RM -->|"queue: translate"| S1["batch stub, node A"]
-    RM -->|"queue: translate"| S2["batch stub, node B"]
-    RM -->|"queue: managers"| S0["batch stub, manager<br/><i>extract and join only</i>"]
+    W["Workflow Manager<br/>has a task to run"]
+    T1["run it here, in a thread"]
+    RM["Resource Manager"]
+    S0["manager node<br/>extract and join"]
+    S1["node A"]
+    S2["node B"]
+
+    W -->|"local"| T1
+    W -->|"resource"| RM
+    RM -->|"queue: managers"| S0
+    RM -->|"queue: translate"| S1
+    RM -->|"queue: translate"| S2
 ```
 
 Adding a node is a line in `conf/nodes.conf` and then:
