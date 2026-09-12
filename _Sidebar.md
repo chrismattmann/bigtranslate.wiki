@@ -11,11 +11,24 @@
 - [Home](Home)
 - [Installation](Installation)
 - [How to Run](How-to-Run)
-- [Gloss](Gloss)
 - [Re-running](Re-running-BigTranslate)
+
+## How it works
+
+- [Architecture](Architecture)
+- [Pipeline](Pipeline)
+
+## Using it
+
+- [Gloss](Gloss)
+- [Analytics](Analytics)
 - [Interacting](Interacting-with-BigTranslate)
+
+## The corpus
+
+- [The Employment Dataset](Employment-Dataset)
 
 ## Old
 
-Tika hosted-translator pages live under **[Old](Old)**.
-The current URLs above are the live docs.
+Superseded pages live under **[Old](Old)** — the Tika
+hosted-translator era, and the W1 pipeline.

@@ -14,15 +14,36 @@ $BIGTRANSLATE_HOME/bin/oodt start
 $BIGTRANSLATE_HOME/bin/bigtranslate translate $HOME/next-dataset
 ```
 
-`reset` removes:
+`bin/bt-reset` is the current one and clears everything a run derives:
 
-- `$BIGTRANSLATE_HOME/data/workflow`
-- `$BIGTRANSLATE_HOME/filemgr/catalog`
-- `$BIGTRANSLATE_HOME/solr/bigtranslate/data`
-- `$BIGTRANSLATE_HOME/data/archive/*`
-- `$BIGTRANSLATE_HOME/data/jobs/*`
-- leftover manager PID files under `workflow/run`, `filemgr/run`, `resmgr/run`
+- `data/strings`, `data/translated`, `data/translated-catalog`
+- `data/jobs`
+- `data/winstdb` — the workflow instances
+- `data/run` — the run marker, which is why Gloss otherwise goes on saying
+  TRANSLATING
+- `filemgr/catalog`
+- the Solr index at `$SOLR_DATA_DIR`
 
-The SQLite translation cache used by `pantogloss-translatejson` is **not** that
-list. Re-runs skip strings already translated unless you delete the cache file
-or change the glossary (glossary entries are re-seeded and win).
+It refuses to run while the stack is up: HSQLDB in file mode is single-process
+and Lucene holds a write lock, so clearing either underneath a running manager
+corrupts rather than resets.
+
+**The corpus is never touched.**
+
+```bash
+bin/oodt stop
+bin/bt-reset            # --force to skip the prompt, --keep-solr to leave the index
+bin/oodt start
+```
+
+## Why a reset matters
+
+A run that begins on top of the last one does not fail, which is worse than
+failing. Chunk products from a previous run make the translate stage's lookup
+return several comma-joined paths, so the PGE dies on an argument error that
+says nothing about stale catalogue entries. Leftover translated chunks make the
+join's count reach its target before this run has produced anything, so it
+indexes the previous run's translations and reports success.
+
+On a cluster, clear each node too — `data/translated` is a stable path, and
+`bt-translate-chunk` skips a chunk whose output already exists.

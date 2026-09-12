@@ -14,10 +14,11 @@ $BIGTRANSLATE_HOME/bin/oodt start
 
 Tomcat's root redirects there.
 
-Screenshots below are a live run of the Computrabajo Dominican country-day
-file in `testdata/` (211 rows; that directory is not in git). Solr has 211
-documents; the glossary turned `Tiempo Completo` into Full Time; the map is
-using the lat/lng the pipeline stored when the TSV had them.
+Four tabs: **Map**, **Table**, **Facets** and **[Analytics](Analytics)**.
+
+Screenshots below are a small live run of a Computrabajo country-day file
+(211 rows). The glossary turned `Tiempo Completo` into Full Time; the map uses
+the coordinates the corpus carries.
 
 ![Gloss map of postings](images/gloss-map.png)
 
@@ -94,3 +95,15 @@ as JDK 21 and Maven. `mvn package` runs `npm ci` and `npm run build` in
 `/gloss-services`.
 
 OPSUI remains at `/opsui/` if you want the Mnemosyne workflow browser.
+
+
+## Analytics
+
+The fourth tab answers the challenge questions that came with
+[the Employment Dataset](Employment-Dataset) — full time against part time
+over the collection, how long a posting stays up, what each region advertises
+for, where each sector is heading, and where a growing sector is thin — and
+then checks itself against what actually happened in the twelve years since.
+
+Every panel is one `json.facet` request against the Solr core Gloss already
+exposes. See [Analytics](Analytics).
