@@ -38,12 +38,34 @@ The rest are under **The rest of the challenges**, lower on the same tab.
 
 ### The four that cannot be answered
 
-| Challenge | Why not |
-| --- | --- |
-| **4** · join posting URLs with WDC Hyperlink, Akamai or Net Scan | the corpus keeps the URLs; none of the three datasets still exists |
-| **9** · correlate with Twitter for job satisfaction | no Twitter data, and the 2014 firehose cannot be reconstructed |
-| **V5** · Akamai CIDR traffic against posting types | same missing dataset as 4 |
-| **15** (financial half) · correlate hiring to annual reports or stock valuation | the hiring half is answered; most of these employers are private staffing agencies with no stock |
+Not limitations of the pipeline. Each needs a dataset that was available to
+the 2014 summer exercise and is not available now, so no amount of work on
+this index will produce an answer.
+
+**4 · Join posting URLs with WDC Hyperlink, Akamai, or Net Scan data.**
+The corpus keeps every posting's URL, so the join is possible in principle
+and would be the interesting one: affiliation between employers, and which
+sites carried which postings. None of the three datasets is still
+distributed.
+
+**9 · Correlate employment data with Twitter to determine job satisfaction
+per region.** There is no Twitter data here. The 2014 firehose is not
+something that can be reconstructed after the fact, and the modern API does
+not reach back to 2013 at any price.
+
+**V5 · Visualise against Akamai CIDR data — predict posting types from
+internet traffic.** The same missing dataset as challenge 4.
+
+**15, the financial half · Correlate a company's hiring to its annual report
+or stock valuation.** The hiring half *is* answered: *Who does the hiring, and
+where* plots each large employer's share of its month. The financial half
+needs company filings the corpus has no link to, and most of the employers in
+it are private staffing agencies — Manpower, Activos, Adecco — with no stock
+to correlate against.
+
+This list used to be a panel on the Analytics tab. It is here instead: it is
+documentation, it never changes, and a card that draws no chart does not
+belong in a column of charts.
 
 ## Two columns the index used to throw away
 
