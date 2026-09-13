@@ -5,20 +5,65 @@ shipped with [the Employment Dataset](Employment-Dataset), from the index
 rather than from a sample, and then checks itself against what actually
 happened.
 
-Ten of the fourteen questions can be answered from the corpus alone. Two need
-datasets that no longer exist (the WDC hyperlink graph, Twitter); two are
-limited by what the corpus records.
+The set ships **twenty** challenges, in two lists: fifteen under *Data
+Analytics* and five under *Data Visualization*. Sixteen can be answered from
+this index. The four that cannot need datasets that no longer exist.
 
 ## The panels
 
-| Panel | Question | What it shows |
+The first six answer questions about sectors, regions and job types.
+
+| Panel | Challenge | What it shows |
 | --- | --- | --- |
-| Full time against part time | **Q12** | each job type's share of its month, stacked |
-| How long a posting stays up | **Q2, Q10** | mean days per job, by job type |
-| What each place advertises for | **Q14** | sector mix per region, and which sector leads |
-| Where each sector is heading | **Q1** | each sector's share over the collection, projected |
-| Growing everywhere but thin here | **Q5** | region × sector openings |
+| Full time against part time | **12** | each job type's share of its month, stacked |
+| How long a posting stays up | **2** | mean days per job, by job type |
+| What each place advertises for | **14** | sector mix per region, and which sector leads |
+| Where each sector is heading | **1** | each sector's share over the collection, projected |
+| Growing everywhere but thin here | **5** | region × sector openings |
 | How well did it do? | — | the panels above against the historical record |
+
+The rest are under **The rest of the challenges**, lower on the same tab.
+
+| Panel | Challenge | Chart |
+| --- | --- | --- |
+| Who does the hiring, and where | **15, V3** | stacked bars, HHI, territory index |
+| Whether the big agencies grew | **V2** | multi-line on share of month |
+| What the stated salaries did | **8** | indexed lines, one per country |
+| Which regions were losing ground | **7** | diverging bars |
+| What level of job was advertised | **11** | full-width stacked bars |
+| How long a posting lasts, by region | **10** | lollipops against the mean |
+| Transport and logistics | **13** | area with trend |
+| Whether any of it is seasonal | **V4** | one line per calendar year |
+| Months that did not fit the trend | **3** | residual heatmap, in sigmas |
+
+### The four that cannot be answered
+
+| Challenge | Why not |
+| --- | --- |
+| **4** · join posting URLs with WDC Hyperlink, Akamai or Net Scan | the corpus keeps the URLs; none of the three datasets still exists |
+| **9** · correlate with Twitter for job satisfaction | no Twitter data, and the 2014 firehose cannot be reconstructed |
+| **V5** · Akamai CIDR traffic against posting types | same missing dataset as 4 |
+| **15** (financial half) · correlate hiring to annual reports or stock valuation | the hiring half is answered; most of these employers are private staffing agencies with no stock |
+
+## Two columns the index used to throw away
+
+`salary` was a Solr `string`, so it could not be averaged, bucketed or ranged
+over — and challenge 8 asks how compensation changes over time and by locale.
+About **8.9%** of postings state a figure, which is 10.6 million records. The
+rest are words: *To be agreed* 15,276,117, *In an interview* 3,682,013,
+*Negotiable* 908,564, and *0*, meaning unstated, another 417,082. `salary_d`
+carries the number and is **absent** when there is not one, for the reason
+`latitude_d` is absent rather than zero.
+
+Four ways of writing a number all appear in the top values — `5000`,
+`800.000`, `10,000`, `$ 12000 - $ 13000`. A dot is a thousands separator here,
+never a decimal point: read the other way a Colombian salary comes out
+*smaller* than a Peruvian one.
+
+`country` was nowhere at all. The corpus records it only as the last
+comma-separated part of `location`. Without it there are 161 departments and
+no countries — and salary figures cannot be grouped by the currency they are
+quoted in, which is what makes challenge 8 answerable at all.
 
 Everything is one `json.facet` request against the Solr core Gloss already
 exposes — nine sectors crossed with eighteen months crossed with twelve
@@ -63,6 +108,43 @@ Sector matching wants a **tokenised** field. `title` is a Solr `string`, so
 copies every column, so a match may have come from a company name. A tokenised
 `title_txt` was added to the schema; the panel detects which is indexed, uses
 it, and says which it used.
+
+## Where the honest answer is a caveat
+
+Three of the new panels rest on something the corpus does not quite record,
+and each says so on the page rather than in a footnote.
+
+**Salaries are indexed to each country's own first month.** Levels cannot be
+compared across these four currencies — a Colombian peso and a Peruvian sol
+are three orders of magnitude apart — so a chart of raw medians is a chart of
+which country posted most that month. Indexed, each country is compared only
+against itself, which is what "how are compensations changing" asks. Months
+with fewer than 200 stated salaries are dropped rather than drawn: in a thin
+month a median moves for no reason.
+
+**Skill level is inferred from words in the translated title.** There is no
+education column. A *Manager* in a corner shop and a *Manager* in a bank are
+one tier, and a title matching two tiers — *Assistant Manager* — counts in
+both, so the bars are shares of matched titles rather than of postings.
+
+**A posting coming down is not evidence it was filled.** The corpus has an
+`applications` column and it holds *how* to apply — "Send CV by email" — not
+how many did. Posting lifetime is the only proxy for challenge 10 and it is a
+weak one.
+
+And one about the shape of the data rather than a column: **seasonality gets
+one line per calendar year**, not a folded seasonal curve. Eighteen months is
+one cycle and half of another. Folded, August 2012 and August 2013 would be
+averaged and two observations presented as a season.
+
+## Everything is a share of its month
+
+Not a count, anywhere on the page. Postings per month fall about **7% a
+month** across the corpus as collection wound down, so every company, sector
+and region declines on raw numbers and the chart is of the scraper rather than
+the labour market. That mistake has already been made once here: measured on
+counts, all nine sectors read as negative, no region qualified as an opening,
+and the openings panel drew an empty box.
 
 ## Modelling, and its limits
 
